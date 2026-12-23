@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import settings
 from app.database import check_database_connection, engine
-from app.routers import auth
+from app.routers import auth, rfqs
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +27,7 @@ app = FastAPI(
 )
 
 app.include_router(auth.router, prefix="/api/v1")
+app.include_router(rfqs.router, prefix="/api/v1")
 
 app.add_middleware(
     CORSMiddleware,
