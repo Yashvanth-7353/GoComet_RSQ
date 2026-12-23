@@ -8,8 +8,13 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
+from sqlalchemy.orm import DeclarativeBase
 
 from app.config import settings
+
+
+class Base(DeclarativeBase):
+    """Base class for all SQLAlchemy ORM models."""
 
 # Supabase requires TLS on its PostgreSQL endpoints. asyncpg does not enable
 # TLS by default, so pass ssl="require" unless explicitly disabled.

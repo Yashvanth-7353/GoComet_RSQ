@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import settings
 from app.database import check_database_connection, engine
+from app.routers import auth
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +25,8 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+app.include_router(auth.router, prefix="/api/v1")
 
 app.add_middleware(
     CORSMiddleware,
