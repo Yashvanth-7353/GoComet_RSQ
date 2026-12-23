@@ -1,5 +1,6 @@
 """RFQ and British Auction routes."""
 
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
@@ -10,8 +11,8 @@ from app.database import get_db
 from app.models.rfq import AuctionStatus
 from app.models.user import User
 from app.schemas.activity_log import ActivityLogOut
-from app.schemas.rfq import RFQCreate, RFQDetailOut, RFQListOut
-from app.services import rfq_service
+from app.schemas.rfq import RFQCreate, RFQDetailOut, RFQAuctionDetailOut, RFQListOut
+from app.services import auction_service, rfq_service
 
 router = APIRouter(prefix="/rfqs", tags=["rfqs"])
 
@@ -37,13 +38,17 @@ async def list_rfqs(
     )
 
 
-@router.get("/{rfq_id}", response_model=RFQDetailOut)
+@router.get("/{rfq_id}", response_model=RFQAuctionDetailOut)
 async def get_rfq(
     rfq_id: UUID,
+    sort_by: Literal["price", "transit"] = Query(default="price"),
+    activity_limit: int = Query(default=100, ge=1, le=500),
     _: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-) -> RFQDetailOut:
-    return await rfq_service.get_rfq_detail(db, rfq_id)
+) -> RFQAuctionDetailOut:
+    return await auction_service.get_auction_detail(
+        db, rfq_id, sort_by=sort_by, activity_limit=activity_limit
+    )
 
 
 @router.post("/{rfq_id}/activate", response_model=RFQDetailOut)

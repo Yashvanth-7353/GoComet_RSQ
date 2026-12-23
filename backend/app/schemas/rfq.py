@@ -7,6 +7,8 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator, model_validator
 
 from app.models.rfq import AuctionStatus, ExtensionTriggerType
+from app.schemas.activity_log import ActivityLogOut
+from app.schemas.bid import BidOut
 
 
 def _require_utc(value: datetime) -> datetime:
@@ -111,6 +113,13 @@ class RFQListOut(BaseModel):
 
 
 class RFQDetailOut(RFQListOut):
-    """Auction detail: RFQ fields plus British Auction configuration."""
+    """RFQ fields plus British Auction configuration."""
 
     config: AuctionConfigOut | None = None
+
+
+class RFQAuctionDetailOut(RFQDetailOut):
+    """Auction Details page: RFQ info, config, ranked active bids, activity logs."""
+
+    bids: list[BidOut] = Field(default_factory=list)
+    activity_logs: list[ActivityLogOut] = Field(default_factory=list)

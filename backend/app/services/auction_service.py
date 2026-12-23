@@ -19,7 +19,14 @@ from app.models.bid import Bid, BidRevision, BidStatus
 from app.models.rfq import AuctionStatus, ExtensionTriggerType, RFQ
 from app.models.user import User
 from app.schemas.bid import BidActionResult, BidCreate, BidOut, BidRevisionOut, BidUpdate
-from app.services.rfq_service import add_activity_log, utcnow
+from app.schemas.rfq import RFQAuctionDetailOut
+from app.services.rfq_service import (
+    add_activity_log,
+    get_rfq_or_404,
+    list_activity_logs,
+    sync_time_based_statuses,
+    utcnow,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -538,6 +545,25 @@ async def list_my_bids(
     return [
         _bid_out(b, rank_map.get(b.id) if b.status == BidStatus.ACTIVE else None) for b in rows
     ]
+
+
+async def get_auction_detail(
+    db: AsyncSession,
+    rfq_id: UUID,
+    *,
+    sort_by: str = "price",
+    activity_limit: int = 100,
+) -> RFQAuctionDetailOut:
+    """Auction Details page data: RFQ info, config, ranked bids, recent activity."""
+    await sync_time_based_statuses(db)
+    rfq = await get_rfq_or_404(db, rfq_id)
+    bids = await list_bids(db, rfq_id, sort_by=sort_by)
+    activity_logs = await list_activity_logs(db, rfq_id, limit=activity_limit, offset=0)
+
+    detail = RFQAuctionDetailOut.model_validate(rfq)
+    detail.bids = bids
+    detail.activity_logs = activity_logs
+    return detail
 
 
 async def list_bid_revisions(

@@ -1,6 +1,7 @@
 """Authentication and current-user routes."""
 
 from fastapi import APIRouter, Depends, status
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_current_user
@@ -20,6 +21,17 @@ async def register(payload: RegisterRequest, db: AsyncSession = Depends(get_db))
 @router.post("/login", response_model=TokenResponse)
 async def login(payload: LoginRequest, db: AsyncSession = Depends(get_db)) -> TokenResponse:
     return await auth_service.login_user(db, payload)
+
+
+@router.post("/token", response_model=TokenResponse)
+async def login_token(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: AsyncSession = Depends(get_db),
+) -> TokenResponse:
+    """OAuth2 form login (username = email) used by the Swagger Authorize dialog."""
+    return await auth_service.login_user(
+        db, LoginRequest(email=form_data.username, password=form_data.password)
+    )
 
 
 @router.get("/me", response_model=UserOut)
